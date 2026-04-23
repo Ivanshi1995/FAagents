@@ -145,16 +145,16 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CORE-01 ~ CORE-10 | 1 | Validated (MVP) |
-| AGENT-01 ~ AGENT-02 | 1 | Validated (MVP) |
-| AGENT-03 ~ AGENT-05 | 2 | Active |
-| DATA-01 ~ DATA-02 | 1 | Validated (MVP) |
+| CORE-01 ~ CORE-10 | MVP | Validated |
+| AGENT-01 ~ AGENT-02 | MVP | Validated |
+| AGENT-03 ~ AGENT-05 | 1 | Active |
+| DATA-01 ~ DATA-02 | MVP | Validated |
 | DATA-03 ~ DATA-06 | 2 | Active |
-| API-01 ~ API-04 | 1 | Validated (MVP) |
-| API-05 ~ API-07 | 2 | Active |
-| UI-01 ~ UI-04 | 2 | Active |
-| DEV-01 | 1 | Validated (MVP) |
-| DEV-02 ~ DEV-04 | 2 | Active |
+| API-01 ~ API-04 | MVP | Validated |
+| API-05 ~ API-07 | 3 | Active |
+| UI-01 ~ UI-04 | 4 | Active |
+| DEV-01 | MVP | Validated |
+| DEV-02 ~ DEV-04 | 1, 3 | Active |
 
 ---
 
