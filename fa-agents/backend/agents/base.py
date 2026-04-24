@@ -17,6 +17,7 @@ from core.exceptions import (
 )
 from core.logging import get_logger
 from llm.factory import create_llm
+from llm.retry import llm_retry
 from utils.text_processor import TextProcessor
 from utils.token_tracker import TokenTracker
 
@@ -40,6 +41,7 @@ class BaseAgent(ABC):
         self.llm = create_llm(provider=llm_provider)
         self.logger = get_logger(f"agents.{name}")
 
+    @llm_retry
     def _call_llm(
         self,
         system_prompt: str,
@@ -100,6 +102,7 @@ class BaseAgent(ABC):
                 f"LLM call failed for {self.name}: {e}"
             ) from e
 
+    @llm_retry
     def _call_structured(
         self,
         system_prompt: str,
