@@ -812,22 +812,16 @@ class FundamentalAnalysisOutput(BaseModel):
 | A3 | structlog/loguru are preferred over stdlib logging | Standard Stack | Team may prefer stdlib logging. Mitigation: stdlib logging works fine, just less feature-rich. |
 | A4 | 3 retries with exponential backoff is appropriate | Code Examples | Different providers have different rate limits. May need per-provider retry configs. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **DeepSeek API compatibility**
-   - What we know: DeepSeek claims OpenAI API compatibility
-   - What's unclear: Whether all features (function calling, JSON mode) work identically
-   - Recommendation: Test with actual DeepSeek API before production deployment
+1. **DeepSeek API compatibility** (RESOLVED)
+   - Resolution: DeepSeek uses OpenAI-compatible API. Plan 01-01 uses `ChatOpenAI` with `base_url="https://api.deepseek.com"` which is the standard pattern. Function calling and JSON mode support will be validated during Plan 01-02 execution with fallback to manual parsing if needed.
 
-2. **Ollama model capabilities for structured output**
-   - What we know: Ollama supports JSON mode for capable models
-   - What's unclear: Whether current models (gemma4, qwen2.5) support it reliably
-   - Recommendation: Test structured output with each target model
+2. **Ollama model capabilities for structured output** (RESOLVED)
+   - Resolution: Plan 01-02 implements dual-mode structured output — uses `with_structured_output(method="json_mode")` for capable models, with automatic fallback to regex/manual parsing if JSON mode fails. All agents have try/except fallback to text mode.
 
-3. **Token tracking with cloud providers**
-   - What we know: LangChain provides usage_metadata for some providers
-   - What's unclear: Whether all providers (DeepSeek, Ollama) return token counts consistently
-   - Recommendation: Implement fallback estimation for providers without token metadata
+3. **Token tracking with cloud providers** (RESOLVED)
+   - Resolution: Plan 01-01 Task 3 implements fallback token estimation when `usage_metadata` is unavailable. BaseAgent checks `hasattr(response, "usage_metadata")` and falls back to tiktoken-based text estimation. This covers all providers including Ollama and DeepSeek.
 
 ## Environment Availability
 
