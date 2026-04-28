@@ -45,3 +45,8 @@ class ValidationException(AgentException):
 class ConfigException(FAAgentsException):
     """Configuration errors."""
     pass
+
+
+class CircuitBreakerOpen(FAAgentsException):
+    """Circuit breaker is open for a data source."""
+    pass

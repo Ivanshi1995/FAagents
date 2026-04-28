@@ -4,8 +4,9 @@
 
 基于多智能体协同的投研分析平台，覆盖二级市场个股投研、基本面分析、舆情分析、多立场辩论决策。
 
-**当前阶段**：MVP已完成，进入v1迭代阶段
-**v1目标**：实现"输入股票代码 → 输出投研报告"的完整闭环
+**当前阶段**：v1 已完成（4/4 Phases），进入 v2 开发
+**v1目标**：实现"输入股票代码 → 输出投研报告"的完整闭环 ✅
+**v2目标**：一级市场投研覆盖（IPO/定增）+ 专业PDF报告（可视化图表）
 **长期愿景**：从个人/团队内部工具逐步演进为商业化SaaS产品
 
 ## Core Value
@@ -15,9 +16,13 @@
 ## Context
 
 ### 当前状态
-- **MVP已完成**：4个核心Agent（Router、Fundamental、Sentiment、Strategist）、LangGraph流程编排、基础数据源封装
-- **技术栈**：FastAPI + LangGraph + Ollama（本地LLM）+ Akshare/Tushare
-- **输出格式**：Markdown报告
+- **v1 已完成**：4个核心Agent、LangGraph流程编排、数据层、API层、Streamlit前端
+- **Phase 1已完成**：LLM可切换、结构化输出校验、LLM重试、异常处理与配置体系
+- **Phase 2已完成**：数据缓存与新鲜度、数据重试与熔断、质量评分与回退机制
+- **Phase 3已完成**：异步任务、报告下载、分页增强、测试套件（pytest 25 passed）
+- **Phase 4已完成**：Streamlit前端（股票输入、状态轮询、报告查看/下载）
+- **技术栈**：FastAPI + LangGraph + Ollama（本地LLM）+ Akshare/Tushare + PostgreSQL + Redis
+- **输出格式**：Markdown报告（v2升级为PDF）
 
 ### v1目标（当前里程碑）
 实现投研流程完全闭环：
@@ -27,13 +32,18 @@
 4. 生成结构化Markdown报告
 5. 报告可下载/查看
 
-### v2及以后（后续里程碑）
-- PDF报告生成（专业排版+可视化图表）
-- 一级市场Agent（IPO、定增分析）
-- 一二级联动分析
+### v2 目标（当前里程碑）
+- 一级市场投研覆盖：IPO分析Agent、定增分析Agent、一二级估值联动
+- PDF报告生成：可视化图表（K线、雷达图、估值对比）、专业PDF排版（中文支持、页眉页脚）
+- 报告模板系统：个股/IPO/定增三类报告模板
+- 前端增强：投研类型选择、PDF下载
+
+### v3 及以后（后续里程碑）
 - 飞书推送集成
 - 批量日报（自选池定时分析）
+- 知识库RAG（历史报告检索）
 - 商业化SaaS化改造
+- 用户认证与权限
 
 ## Requirements
 
@@ -45,21 +55,30 @@
 - ✓ 投研推演Agent（三方观点+结论）
 - ✓ Markdown报告生成
 
-### Active
-- [ ] 数据库持久化（任务、报告存储）
-- [ ] LLM可配置化（本地Ollama + 云端API切换）
-- [ ] 报告查询/下载API
-- [ ] 基础Web界面（股票输入+报告查看）
-- [ ] 数据缓存优化（Redis）
-- [ ] 错误处理与重试机制
+### Validated (v2)
+- [x] 一级市场数据层（IPO申报、定增预案）
+- [x] IPO分析Agent
+- [x] 定增分析Agent
+- [ ] 一二级估值联动分析（已递延至 v3）
+- [x] 报告可视化图表（K线、雷达图、估值对比）
+- [x] PDF报告生成引擎
+- [x] 报告模板系统（个股/IPO/定增）
+- [x] 前端投研类型选择与PDF下载
+
+### Validated (v1)
+- [x] 数据库持久化（任务、报告存储）
+- [x] LLM可配置化（本地Ollama + 云端API切换）
+- [x] 报告查询/下载API
+- [x] 基础Web界面（股票输入+报告查看）
+- [x] 数据缓存优化（Redis）
+- [x] 错误处理与重试机制
 
 ### Out of Scope
-- PDF报告生成 — v2实现，需要专业排版和可视化
-- 一级市场Agent — v2实现，当前聚焦二级市场
-- 一二级联动分析 — v2实现，依赖一级市场Agent
-- 飞书推送集成 — v2实现，先保证核心流程闭环
-- 批量日报 — v2实现，先支持单股分析
-- 用户认证/权限 — v2商业化阶段再考虑
+- 飞书推送集成 — v3实现，先完成核心投研能力
+- 批量日报 — v3实现，先支持单任务分析
+- 知识库RAG — v3实现，先积累报告数据
+- 用户认证/权限 — v3商业化阶段再考虑
+- SaaS多租户 — v3商业化阶段再考虑
 
 ## Key Decisions
 
@@ -95,4 +114,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-23 after initialization*
+*Last updated: 2026-04-26*

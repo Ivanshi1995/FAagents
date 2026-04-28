@@ -21,9 +21,16 @@ class ResearchState(TypedDict):
     news_data: Optional[List[Dict]]
     market_sentiment: Optional[Dict[str, Any]]
 
+    # Primary market data
+    ipo_data: Optional[Dict[str, Any]]
+    seo_data: Optional[Dict[str, Any]]
+
     # Agent analysis results
     fundamental_analysis: Optional[str]
     sentiment_analysis: Optional[str]
+    ipo_analysis: Optional[str]
+    seo_analysis: Optional[str]
+    valuation_linkage: Optional[str]
 
     # Debate and conclusion
     bull_view: Optional[str]
@@ -41,7 +48,22 @@ class ResearchState(TypedDict):
     status: str  # pending, running, completed, failed
     error: Optional[str]
 
+    # Phase 10: Deep research
+    earnings_forecast: Optional[str]
+    earnings_forecast_structured: Optional[Dict[str, Any]]
+    valuation_pricing: Optional[str]
+    valuation_pricing_structured: Optional[Dict[str, Any]]
+    target_price: Optional[float]
+    deep_research: Optional[str]
+    deep_research_structured: Optional[Dict[str, Any]]
+    investment_recommendation: Optional[str]
+    investment_recommendation_structured: Optional[Dict[str, Any]]
+
     # Structured analysis data (AGENT-04)
     fundamental_structured: Optional[Dict[str, Any]]
     sentiment_structured: Optional[Dict[str, Any]]
     strategist_structured: Optional[Dict[str, Any]]
+    ipo_structured: Optional[Dict[str, Any]]
+    seo_structured: Optional[Dict[str, Any]]
+    valuation_linkage_structured: Optional[Dict[str, Any]]
+    peer_data: Optional[Dict[str, Any]]

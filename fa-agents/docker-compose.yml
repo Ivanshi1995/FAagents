@@ -1,0 +1,76 @@
+version: "3.8"
+
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: fa-agents-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://fauser:fapass@postgres:5432/fa_agents
+      - REDIS_URL=redis://redis:6379/0
+      - OLLAMA_URL=http://host.docker.internal:11434
+      - TUSHARE_TOKEN=${TUSHARE_TOKEN:-}
+    volumes:
+      - ./backend:/app
+      - fa-reports:/app/reports
+    depends_on:
+      - postgres
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: fa-agents-postgres
+    environment:
+      - POSTGRES_USER=fauser
+      - POSTGRES_PASSWORD=fapass
+      - POSTGRES_DB=fa_agents
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: fa-agents-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    restart: unless-stopped
+
+  streamlit:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: fa-agents-streamlit
+    ports:
+      - "8501:8501"
+    environment:
+      - API_BASE_URL=http://api:8000
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  # 可选：Qdrant向量库（V2迭代启用）
+  # qdrant:
+  #   image: qdrant/qdrant:latest
+  #   container_name: fa-agents-qdrant
+  #   ports:
+  #     - "6333:6333"
+  #   volumes:
+  #     - qdrantdata:/qdrant/storage
+  #   restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  fa-reports:
+  # qdrantdata:

@@ -35,7 +35,7 @@ class Settings(BaseSettings):
 
     # Ollama settings
     ollama_url: str = Field(default="http://localhost:11434")
-    ollama_model: str = Field(default="qwen2.5:14b")
+    ollama_model: str = Field(default="gemma4:e4b")
 
     # OpenAI settings
     openai_api_key: SecretStr = Field(default="")
@@ -72,6 +72,18 @@ class Settings(BaseSettings):
     # Retry configuration
     llm_max_retries: int = Field(default=3, ge=1, le=10)
     llm_retry_base_delay: float = Field(default=1.0, ge=0.1)
+
+    # Cache TTL (seconds)
+    cache_ttl_price: int = Field(default=3600, ge=300)
+    cache_ttl_financial: int = Field(default=86400, ge=3600)
+    cache_ttl_news: int = Field(default=7200, ge=600)
+    cache_ttl_sentiment: int = Field(default=1800, ge=300)
+
+    # Data API resilience
+    data_max_retries: int = Field(default=3, ge=1, le=10)
+    data_retry_base_delay: float = Field(default=1.0, ge=0.5)
+    circuit_breaker_failure_threshold: int = Field(default=5, ge=2)
+    circuit_breaker_recovery_timeout: int = Field(default=30, ge=10)
 
     # Watchlist
     watchlist: str = Field(

@@ -132,6 +132,13 @@ class BaseAgent(ABC):
         system_prompt = self.text_processor.clean_text(system_prompt)
         user_prompt = self.text_processor.truncate_text(user_prompt, max_tokens=3000)
 
+        # Ollama structured output via LangChain returns 502 for some models.
+        # Use text call + manual JSON parsing as a robust fallback.
+        if settings.llm_provider == "ollama":
+            return self._call_structured_via_text(
+                system_prompt, user_prompt, output_schema, max_tokens
+            )
+
         messages = [
             SystemMessage(content=system_prompt),
             HumanMessage(content=user_prompt),
@@ -143,9 +150,7 @@ class BaseAgent(ABC):
         )
 
         try:
-            # Determine method based on provider capability
-            method = "json_mode" if settings.llm_provider == "ollama" else "function_calling"
-            structured_llm = self.llm.with_structured_output(output_schema, method=method)
+            structured_llm = self.llm.with_structured_output(output_schema, method="function_calling")
             result = structured_llm.invoke(messages)
             return result
         except ValidationError as e:
@@ -157,6 +162,54 @@ class BaseAgent(ABC):
             self.logger.error(f"Structured LLM call failed: {e}")
             raise LLMProviderException(
                 f"Structured LLM call failed for {self.name}: {e}"
+            ) from e
+
+    def _call_structured_via_text(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        output_schema: Type[T],
+        max_tokens: int = 2000,
+    ) -> T:
+        """Fallback structured output for Ollama: text call + JSON extraction."""
+        import json as _json
+        import re
+
+        json_instruction = (
+            f"\n\n你必须以有效的 JSON 格式输出，严格符合以下 JSON Schema，"
+            f"不要包含任何 markdown 代码块标记或其他解释文字：\n"
+            f"{output_schema.model_json_schema()}"
+        )
+
+        full_system = system_prompt + json_instruction
+        text = self._call_llm(full_system, user_prompt, max_tokens=max_tokens)
+
+        # Extract JSON from response
+        raw = text.strip()
+        if raw.startswith("```"):
+            # Strip markdown code fences
+            raw = re.sub(r"^```(?:json)?\s*", "", raw, flags=re.IGNORECASE)
+            raw = re.sub(r"\s*```$", "", raw)
+            raw = raw.strip()
+
+        try:
+            data = _json.loads(raw)
+        except _json.JSONDecodeError:
+            # Try to find JSON object in the text
+            match = re.search(r"\{.*\}", raw, re.DOTALL)
+            if match:
+                data = _json.loads(match.group())
+            else:
+                raise ValidationException(
+                    f"Could not extract JSON from LLM output for {self.name}"
+                ) from None
+
+        try:
+            return output_schema.model_validate(data)
+        except ValidationError as e:
+            self.logger.error(f"Ollama JSON validation failed: {e}")
+            raise ValidationException(
+                f"Failed to validate LLM output for {self.name}: {e}"
             ) from e
 
     @abstractmethod

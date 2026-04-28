@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from agents.base import BaseAgent
 from agents.schemas import StrategistOutput
@@ -8,41 +8,68 @@ from utils.text_processor import TextProcessor
 class StrategistAgent(BaseAgent):
     """投研推演&结论Agent：生成结构化三方观点并汇总结论"""
 
-    def __init__(self, tracker=None):
+    def __init__(self, tracker=None, llm_provider: Optional[str] = None):
         super().__init__(
             name="strategist_agent",
             role="投研总监",
             tracker=tracker,
+            llm_provider=llm_provider,
         )
 
     def run(self, state: Dict[str, Any]) -> Dict[str, Any]:
         """执行推演分析：生成结构化三方观点+最终结论"""
         stock_name = state.get("stock_name", state["stock_code"])
+        task_type = state.get("task_type", "stock_research")
+
+        # 根据任务类型收集输入分析
         fundamental = state.get("fundamental_analysis", "")
         sentiment = state.get("sentiment_analysis", "")
+        ipo_analysis = state.get("ipo_analysis", "")
+        seo_analysis = state.get("seo_analysis", "")
+        valuation_linkage = state.get("valuation_linkage", "")
 
-        if not fundamental or not sentiment:
+        # 构建分析输入文本
+        analysis_sections = []
+        if fundamental:
+            analysis_sections.append(f"【基本面分析】\n{fundamental[:800]}")
+        if sentiment:
+            analysis_sections.append(f"【舆情分析】\n{sentiment[:800]}")
+        if ipo_analysis:
+            analysis_sections.append(f"【IPO分析】\n{ipo_analysis[:800]}")
+        if seo_analysis:
+            analysis_sections.append(f"【定增分析】\n{seo_analysis[:800]}")
+        if valuation_linkage:
+            analysis_sections.append(f"【估值联动分析】\n{valuation_linkage[:600]}")
+
+        if not analysis_sections:
             return {
                 "final_conclusion": "[分析数据不足，无法生成结论]",
                 "status": "running",
                 "strategist_structured": None,
             }
 
+        analysis_text = "\n\n".join(analysis_sections)
+
+        # 根据任务类型调整任务描述
+        task_desc = "生成结构化投研结论"
+        if valuation_linkage:
+            task_desc += "（含估值联动分析）"
+        if task_type == "ipo_research":
+            task_desc = "基于IPO分析，生成结构化投研结论"
+        elif task_type == "seo_research":
+            task_desc = "基于定增分析，生成结构化投研结论"
+
         # 构建提示词
         system_prompt = TextProcessor.format_prompt(
             role="投研总监",
-            task="基于基本面和舆情分析，生成结构化投研结论",
+            task=task_desc,
             rules="1.三方观点独立 2.逻辑自洽 3.标注置信度 4.明确风险评级",
             max_tokens=600,
         )
 
         user_prompt = f"""股票：{stock_name}
 
-【基本面分析】
-{fundamental[:800]}
-
-【舆情分析】
-{sentiment[:800]}
+{analysis_text}
 
 请生成结构化投研结论，包含：
 1. 看多观点（核心逻辑+论据+置信度）
@@ -72,7 +99,7 @@ class StrategistAgent(BaseAgent):
         except Exception as e:
             self.logger.error(f"结构化输出失败，降级到文本模式: {e}")
             # 降级到旧的两阶段文本模式
-            views = self._generate_views_text(stock_name, fundamental, sentiment)
+            views = self._generate_views_text(stock_name, analysis_text)
             conclusion = self._summarize_conclusion_text(stock_name, views)
             return {
                 "bull_view": views["bull"],
@@ -93,22 +120,18 @@ class StrategistAgent(BaseAgent):
 论据:
 {args_text}"""
 
-    def _generate_views_text(self, stock_name: str, fundamental: str, sentiment: str) -> Dict[str, str]:
+    def _generate_views_text(self, stock_name: str, analysis_text: str) -> Dict[str, str]:
         """旧版文本观点生成（降级用）"""
         system_prompt = TextProcessor.format_prompt(
             role="投研总监",
-            task="基于基本面和舆情分析，生成看多/看空/中性三方观点",
+            task="基于分析数据，生成看多/看空/中性三方观点",
             rules="1.每方观点独立 2.逻辑自洽 3.标注核心论据",
             max_tokens=600,
         )
 
         user_prompt = f"""股票：{stock_name}
 
-【基本面分析】
-{fundamental}
-
-【舆情分析】
-{sentiment}
+{analysis_text}
 
 请生成三方观点，格式：
 【看多】核心逻辑+论据（≤150字）

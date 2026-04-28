@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 import json
 
 from agents.base import BaseAgent
@@ -10,11 +10,12 @@ from utils.text_processor import TextProcessor
 class FundamentalAgent(BaseAgent):
     """基本面深度研究Agent"""
 
-    def __init__(self, tracker=None):
+    def __init__(self, tracker=None, llm_provider: Optional[str] = None):
         super().__init__(
             name="fundamental_agent",
             role="A股基本面分析师",
             tracker=tracker,
+            llm_provider=llm_provider,
         )
 
     def run(self, state: Dict[str, Any]) -> Dict[str, Any]:
